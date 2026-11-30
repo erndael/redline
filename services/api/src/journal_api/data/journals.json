@@ -1,0 +1,122 @@
+[
+  {
+    "id": "oncology-research",
+    "name": "Frontiers of Oncology Research",
+    "field": "Oncology",
+    "description": "Publishes research on the biology, diagnosis and treatment of cancer. Topics include tumour growth and metastasis, chemotherapy, immunotherapy, radiotherapy and clinical trials in cancer patients. Studies in animal models of tumour progression are also welcome."
+  },
+  {
+    "id": "cardiovascular-medicine",
+    "name": "Annals of Cardiovascular Medicine",
+    "field": "Cardiology",
+    "description": "Covers diseases of the heart and blood vessels. The journal publishes work on heart failure, hypertension, arrhythmia, coronary artery disease and stroke prevention, including cardiac imaging and surgical or pharmacological interventions."
+  },
+  {
+    "id": "brain-and-cognition",
+    "name": "Brain and Cognition Letters",
+    "field": "Neuroscience",
+    "description": "Devoted to the structure and function of the nervous system. Topics include neurons and synapses, brain imaging, memory, sleep, and neurodegenerative disorders such as Alzheimer's and Parkinson's disease."
+  },
+  {
+    "id": "infection-and-immunity",
+    "name": "Infection and Immunity Reports",
+    "field": "Infectious diseases",
+    "description": "Publishes studies on bacteria, viruses, fungi and parasites that cause disease in humans. Areas of interest include antibiotic resistance, vaccines, host immune response, and the diagnosis and treatment of infections."
+  },
+  {
+    "id": "population-health",
+    "name": "Population Health and Epidemiology",
+    "field": "Public health",
+    "description": "Focuses on the health of populations rather than individual patients. The journal covers epidemiological surveys, disease surveillance, health policy, screening programmes, and social and environmental risk factors such as smoking, diet and air pollution."
+  },
+  {
+    "id": "genomics-and-heredity",
+    "name": "Genomics and Heredity",
+    "field": "Genetics",
+    "description": "Covers the study of genes, genomes and inheritance. Topics include DNA sequencing, gene expression, mutations, genome editing with CRISPR, and the genetic basis of inherited diseases."
+  },
+  {
+    "id": "advanced-materials",
+    "name": "Advanced Materials Engineering",
+    "field": "Materials science",
+    "description": "Publishes research on the design, synthesis and characterisation of materials. Subjects include metals and alloys, ceramics, composites, polymers and nanomaterials, with emphasis on mechanical strength, corrosion and thermal properties."
+  },
+  {
+    "id": "synthetic-chemistry",
+    "name": "Synthetic Chemistry Communications",
+    "field": "Chemistry",
+    "description": "Dedicated to the synthesis and reactivity of molecules. The journal covers organic and inorganic synthesis, catalysis, reaction mechanisms, and spectroscopic characterisation of new compounds."
+  },
+  {
+    "id": "renewable-energy-systems",
+    "name": "Renewable Energy Systems",
+    "field": "Energy",
+    "description": "Covers technologies for producing and storing clean energy. Topics include solar cells and photovoltaics, wind turbines, lithium-ion batteries, hydrogen production, and the integration of renewable sources into the power grid."
+  },
+  {
+    "id": "climate-and-atmosphere",
+    "name": "Climate and Atmosphere",
+    "field": "Climate science",
+    "description": "Publishes work on the Earth's climate and weather. Subjects include global warming, greenhouse gas emissions, climate models, extreme weather events, sea level rise and the carbon cycle."
+  },
+  {
+    "id": "marine-ecology",
+    "name": "Marine Ecology and Oceans",
+    "field": "Marine biology",
+    "description": "Focuses on life in oceans and coastal waters. The journal covers coral reefs, fisheries, plankton, marine mammals, ocean acidification and the conservation of marine biodiversity."
+  },
+  {
+    "id": "crop-science",
+    "name": "Crop Science and Agronomy",
+    "field": "Agriculture",
+    "description": "Dedicated to the science of growing food. Topics include crop yield, plant breeding, soil fertility, irrigation, fertilisers, and the management of pests and plant diseases in wheat, rice, maize and other crops."
+  },
+  {
+    "id": "machine-intelligence",
+    "name": "Machine Intelligence Review",
+    "field": "Artificial intelligence",
+    "description": "Publishes research on machine learning and artificial intelligence. Subjects include neural networks, deep learning, natural language processing, computer vision, reinforcement learning and the evaluation of language models."
+  },
+  {
+    "id": "sensors-and-devices",
+    "name": "Sensors and Connected Devices",
+    "field": "Electronics",
+    "description": "Covers the design and application of sensors and embedded electronics. Topics include wearable devices, wireless sensor networks, the Internet of Things, signal processing and low-power circuit design."
+  },
+  {
+    "id": "cybersecurity",
+    "name": "Journal of Systems Security",
+    "field": "Computer security",
+    "description": "Devoted to the security of software, networks and data. The journal publishes work on cryptography, malware detection, authentication, network intrusion, vulnerabilities and privacy-preserving systems."
+  },
+  {
+    "id": "pure-mathematics",
+    "name": "Proceedings in Pure Mathematics",
+    "field": "Mathematics",
+    "description": "Publishes original proofs and theory in pure mathematics. Areas include algebra, number theory, topology, geometry and analysis, with an emphasis on theorems, conjectures and rigorous proof."
+  },
+  {
+    "id": "astrophysics",
+    "name": "Astrophysics and Cosmology Letters",
+    "field": "Astronomy",
+    "description": "Covers the physics of the universe beyond the Earth. Topics include stars and galaxies, black holes, exoplanets, dark matter, gravitational waves and observations from space and ground-based telescopes."
+  },
+  {
+    "id": "economic-studies",
+    "name": "Review of Economic Studies and Policy",
+    "field": "Economics",
+    "description": "Publishes empirical and theoretical research in economics. Subjects include inflation, unemployment, labour markets, international trade, taxation, monetary policy and economic growth."
+  },
+  {
+    "id": "behavioural-psychology",
+    "name": "Behavioural Psychology Quarterly",
+    "field": "Psychology",
+    "description": "Focuses on human behaviour and mental health. The journal covers anxiety and depression, psychotherapy, child development, personality, motivation and experimental studies of decision making."
+  },
+  {
+    "id": "language-and-linguistics",
+    "name": "Studies in Language and Linguistics",
+    "field": "Linguistics",
+    "description": "Dedicated to the scientific study of human language. Topics include grammar and syntax, phonetics, semantics, language acquisition, bilingualism, dialects and the historical evolution of languages."
+  }
+]
