@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, cast
 
 from fastapi import Depends, Request
 
@@ -7,14 +7,14 @@ from journal_api.schemas import Journal
 
 
 def get_journals(request: Request) -> list[Journal]:
-    return request.app.state.journals
+    return cast(list[Journal], request.app.state.journals)
 
 
 JournalsDep = Annotated[list[Journal], Depends(get_journals)]
 
 
 def get_model_client(request: Request) -> ModelClient:
-    return request.app.state.model_client
+    return cast(ModelClient, request.app.state.model_client)
 
 
 ModelClientDep = Annotated[ModelClient, Depends(get_model_client)]

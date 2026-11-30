@@ -1,3 +1,4 @@
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -9,7 +10,7 @@ from journal_api.routes import journals, suggestions
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.journals = read_journals_file()
     model_client = HttpModelClient(MODEL_SERVICE_URL)
     app.state.model_client = model_client
