@@ -27,11 +27,6 @@ class Manuscript(BaseModel):
     abstract: Abstract
 
 
-class EmbedResponse(BaseModel):
-    model_version: str
-    embeddings: list[list[float]]
-
-
 class Suggestion(BaseModel):
     journal: Journal
     score: float
