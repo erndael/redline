@@ -5,21 +5,19 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from journal_api.catalog import read_journals_file
-from journal_api.config import MODEL_SERVICE_URL
+from journal_api.config import get_settings
 from journal_api.model_client.base import ModelUnavailableError
-from journal_api.model_client.http import HttpModelClient
+from journal_api.model_client.factory import open_model_client
 from journal_api.routes import journals, suggestions
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     app.state.journals = read_journals_file()
-    model_client = HttpModelClient(MODEL_SERVICE_URL)
-    app.state.model_client = model_client
-    try:
+    settings = get_settings()
+    with open_model_client(settings) as model_client:
+        app.state.model_client = model_client
         yield
-    finally:
-        model_client.close()
 
 
 app = FastAPI(lifespan=lifespan)

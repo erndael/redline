@@ -1,2 +1,19 @@
-MODEL_SERVICE_URL = "http://127.0.0.1:8001"
-TOP_K = 5
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="JOURNAL_API_", env_file=".env")
+
+    model_service_url: str = "http://127.0.0.1:8001"
+    model_client: Literal["http", "fake"] = "http"
+    model_timeout_seconds: float = Field(default=10.0, gt=0)
+    top_k: int = Field(default=5, ge=1)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

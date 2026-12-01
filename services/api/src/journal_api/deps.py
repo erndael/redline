@@ -2,8 +2,11 @@ from typing import Annotated, cast
 
 from fastapi import Depends, Request
 
+from journal_api.config import Settings, get_settings
 from journal_api.model_client.base import ModelClient
 from journal_api.schemas import Journal
+
+SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 
 def get_journals(request: Request) -> list[Journal]:
