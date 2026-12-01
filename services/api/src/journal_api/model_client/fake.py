@@ -5,7 +5,8 @@ import re
 from journal_api.model_client.base import EmbedResult
 
 FAKE_MODEL_VERSION = "fake-1"
-DIMENSIONS = 256
+# Large on purpose: with few positions, unrelated words collide and skew scores.
+DIMENSIONS = 4096
 MIN_WORD_LENGTH = 4
 
 _WORD_PATTERN = re.compile(r"\w+")
