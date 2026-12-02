@@ -51,3 +51,10 @@ class Analysis(BaseModel):
     manuscript: Manuscript
     result: SuggestionsResponse | None = None
     error: str | None = None
+
+
+class AnalysisResponse(BaseModel):
+    id: str
+    status: AnalysisStatus
+    result: SuggestionsResponse | None = None
+    error: str | None = None

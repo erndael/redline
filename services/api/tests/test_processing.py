@@ -2,7 +2,6 @@ import fakeredis
 import pytest
 
 from journal_api.analysis_store import RedisAnalysisStore
-from journal_api.catalog import read_journals_file
 from journal_api.model_client.base import EmbedResult, ModelUnavailableError
 from journal_api.model_client.fake import FakeModelClient
 from journal_api.processing import process_analysis
@@ -37,11 +36,6 @@ def climate_manuscript() -> Manuscript:
     return Manuscript(
         title="Climate and atmosphere", abstract="weather and climate research"
     )
-
-
-@pytest.fixture
-def journals() -> list[Journal]:
-    return read_journals_file()
 
 
 def test_process_analysis_ends_done(

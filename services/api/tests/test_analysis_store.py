@@ -9,9 +9,7 @@ from journal_api.analysis_store import (
 from journal_api.schemas import (
     Analysis,
     AnalysisStatus,
-    Journal,
     Manuscript,
-    Suggestion,
     SuggestionsResponse,
 )
 
@@ -20,20 +18,6 @@ from journal_api.schemas import (
 def oncology_manuscript() -> Manuscript:
     return Manuscript(
         title="Oncology manuscript", abstract="Content about tumours and cancer"
-    )
-
-
-@pytest.fixture
-def suggestions() -> SuggestionsResponse:
-    journal = Journal(
-        id="oncology-letters",
-        name="Oncology Letters",
-        field="Oncology",
-        description="Research on tumours and cancer.",
-    )
-    return SuggestionsResponse(
-        model_version="fake-1",
-        suggestions=[Suggestion(journal=journal, score=0.9)],
     )
 
 
