@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     model_timeout_seconds: float = Field(default=10.0, gt=0)
     top_k: int = Field(default=5, ge=1)
 
+    redis_url: str = "redis://127.0.0.1:6379/0"
+    analysis_ttl_seconds: int = Field(default=86_400, ge=1)
+
 
 @lru_cache
 def get_settings() -> Settings:

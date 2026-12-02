@@ -1,3 +1,4 @@
+from enum import StrEnum
 from typing import Annotated
 
 from pydantic import BaseModel, StringConstraints
@@ -35,3 +36,18 @@ class Suggestion(BaseModel):
 class SuggestionsResponse(BaseModel):
     model_version: str
     suggestions: list[Suggestion]
+
+
+class AnalysisStatus(StrEnum):
+    PENDING = "pending"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+
+
+class Analysis(BaseModel):
+    id: str
+    status: AnalysisStatus
+    manuscript: Manuscript
+    result: SuggestionsResponse | None = None
+    error: str | None = None

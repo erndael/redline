@@ -12,7 +12,7 @@ from journal_api.model_client.fake import FakeModelClient
 
 @pytest.fixture(autouse=True)
 def isolated_settings(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Keep the developer's own configuration out of every test.
+    """Keep local configuration out of every test.
 
     Without this, a local .env file or a JOURNAL_API_* variable in the shell
     would change the settings, and a test could pass on one machine only.
