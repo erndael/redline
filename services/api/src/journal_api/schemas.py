@@ -58,3 +58,23 @@ class AnalysisResponse(BaseModel):
     status: AnalysisStatus
     result: SuggestionsResponse | None = None
     error: str | None = None
+
+
+class ErrorCode(StrEnum):
+    VALIDATION_ERROR = "validation_error"
+    ANALYSIS_NOT_FOUND = "analysis_not_found"
+    NOT_FOUND = "not_found"
+    METHOD_NOT_ALLOWED = "method_not_allowed"
+    INTERNAL_ERROR = "internal_error"
+    HTTP_ERROR = "http_error"
+
+
+class ErrorDetail(BaseModel):
+    field: str
+    message: str
+
+
+class ErrorResponse(BaseModel):
+    code: ErrorCode
+    message: str
+    details: list[ErrorDetail]

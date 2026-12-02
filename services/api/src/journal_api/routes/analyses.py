@@ -1,9 +1,10 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from journal_api.deps import AnalysisStoreDep, EnqueueAnalysisDep
-from journal_api.schemas import Analysis, AnalysisResponse, Manuscript
+from journal_api.errors import ApiError, error_responses
+from journal_api.schemas import Analysis, AnalysisResponse, ErrorCode, Manuscript
 
-router = APIRouter(prefix="/v1")
+router = APIRouter(prefix="/v1", responses=error_responses(422))
 
 
 def _to_response(analysis: Analysis) -> AnalysisResponse:
@@ -25,10 +26,10 @@ def create_analysis(
     return _to_response(analysis)
 
 
-@router.get("/analyses/{analysis_id}")
+@router.get("/analyses/{analysis_id}", responses=error_responses(404))
 def get_analysis(store: AnalysisStoreDep, analysis_id: str) -> AnalysisResponse:
     analysis = store.get(analysis_id)
     if analysis is None:
-        raise HTTPException(status_code=404, detail="analysis not found")
+        raise ApiError(404, ErrorCode.ANALYSIS_NOT_FOUND, "analysis not found")
 
     return _to_response(analysis)

@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from journal_api.analysis_store import open_analysis_store
 from journal_api.catalog import read_journals_file
 from journal_api.config import get_settings
+from journal_api.errors import register_error_handlers
 from journal_api.routes import analyses, journals
 
 
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
 
 app = FastAPI(lifespan=lifespan)
+register_error_handlers(app)
 
 app.include_router(journals.router)
 app.include_router(analyses.router)

@@ -145,7 +145,11 @@ def test_get_unknown_id_returns_404(client: TestClient) -> None:
     response = client.get("/v1/analyses/unknown-id")
 
     assert response.status_code == 404
-    assert response.json() == {"detail": "analysis not found"}
+    assert response.json() == {
+        "code": "analysis_not_found",
+        "message": "analysis not found",
+        "details": [],
+    }
 
 
 def test_analysis_goes_from_pending_to_done(
