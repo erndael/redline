@@ -1,7 +1,10 @@
+from collections.abc import Generator
+from contextlib import contextmanager
 from uuid import uuid4
 
 import redis
 
+from journal_api.config import Settings
 from journal_api.schemas import (
     Analysis,
     AnalysisStatus,
@@ -69,3 +72,9 @@ class RedisAnalysisStore:
         if analysis is None:
             raise AnalysisNotFoundError(analysis_id)
         return analysis
+
+
+@contextmanager
+def open_analysis_store(settings: Settings) -> Generator[RedisAnalysisStore]:
+    with redis.Redis.from_url(settings.redis_url) as client:
+        yield RedisAnalysisStore(client, settings.analysis_ttl_seconds)
