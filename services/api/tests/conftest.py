@@ -1,13 +1,17 @@
 import os
 from collections.abc import Iterator
 
+import fakeredis
 import pytest
 from fastapi.testclient import TestClient
 
+from journal_api.analysis_store import RedisAnalysisStore
 from journal_api.config import Settings, get_settings
 from journal_api.deps import get_model_client
 from journal_api.main import app
 from journal_api.model_client.fake import FakeModelClient
+
+TTL_SECONDS = 60
 
 
 @pytest.fixture(autouse=True)
@@ -32,3 +36,13 @@ def client() -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def redis_client() -> fakeredis.FakeRedis:
+    return fakeredis.FakeRedis()
+
+
+@pytest.fixture
+def store(redis_client: fakeredis.FakeRedis) -> RedisAnalysisStore:
+    return RedisAnalysisStore(redis_client, ttl_seconds=TTL_SECONDS)

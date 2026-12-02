@@ -15,18 +15,6 @@ from journal_api.schemas import (
     SuggestionsResponse,
 )
 
-TTL_SECONDS = 60
-
-
-@pytest.fixture
-def redis_client() -> fakeredis.FakeRedis:
-    return fakeredis.FakeRedis()
-
-
-@pytest.fixture
-def store(redis_client: fakeredis.FakeRedis) -> RedisAnalysisStore:
-    return RedisAnalysisStore(redis_client, ttl_seconds=TTL_SECONDS)
-
 
 @pytest.fixture
 def oncology_manuscript() -> Manuscript:
@@ -215,12 +203,11 @@ def test_marks_on_unknown_id_raise(
 
 
 def test_key_expires(
-    store: RedisAnalysisStore,
-    redis_client: fakeredis.FakeRedis,
-    oncology_manuscript: Manuscript,
+    redis_client: fakeredis.FakeRedis, oncology_manuscript: Manuscript
 ) -> None:
+    store = RedisAnalysisStore(redis_client, ttl_seconds=60)
     analysis = store.create(oncology_manuscript)
 
     ttl = redis_client.ttl(analysis_key(analysis.id))
 
-    assert 1 <= ttl <= TTL_SECONDS
+    assert 1 <= ttl <= 60
