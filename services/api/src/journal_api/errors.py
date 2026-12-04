@@ -1,3 +1,4 @@
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -5,13 +6,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from journal_api.analysis_store import StoreUnavailableError
+from journal_api.deps import QueueUnavailableError
 from journal_api.schemas import ErrorCode, ErrorDetail, ErrorResponse
 
-# Errors raised by the framework itself: unknown URL, wrong HTTP method.
 _HTTP_ERROR_CODES = {
     404: ErrorCode.NOT_FOUND,
     405: ErrorCode.METHOD_NOT_ALLOWED,
 }
+
+logger = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
@@ -76,7 +80,18 @@ def register_error_handlers(app: FastAPI) -> None:
             exc.status_code, code, str(exc.detail), headers=dict(exc.headers or {})
         )
 
+    @app.exception_handler(StoreUnavailableError)
+    @app.exception_handler(QueueUnavailableError)
+    async def handle_unavailable(
+        request: Request, exc: StoreUnavailableError | QueueUnavailableError
+    ) -> JSONResponse:
+        logger.warning(
+            "%s %s: %s (%s)", request.method, request.url.path, exc, exc.__cause__
+        )
+        return _error_response(
+            503, ErrorCode.SERVICE_UNAVAILABLE, "service temporarily unavailable"
+        )
+
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
-        # Nothing from exc goes into the body: it may contain internal details.
         return _error_response(500, ErrorCode.INTERNAL_ERROR, "internal error")

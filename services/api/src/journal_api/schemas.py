@@ -67,6 +67,7 @@ class ErrorCode(StrEnum):
     METHOD_NOT_ALLOWED = "method_not_allowed"
     INTERNAL_ERROR = "internal_error"
     HTTP_ERROR = "http_error"
+    SERVICE_UNAVAILABLE = "service_unavailable"
 
 
 class ErrorDetail(BaseModel):

@@ -46,8 +46,13 @@ def client(store: RedisAnalysisStore, enqueued: list[str]) -> Iterator[TestClien
 
 
 @pytest.fixture
-def redis_client() -> fakeredis.FakeRedis:
-    return fakeredis.FakeRedis()
+def redis_server() -> fakeredis.FakeServer:
+    return fakeredis.FakeServer()
+
+
+@pytest.fixture
+def redis_client(redis_server: fakeredis.FakeServer) -> fakeredis.FakeRedis:
+    return fakeredis.FakeRedis(server=redis_server)
 
 
 @pytest.fixture

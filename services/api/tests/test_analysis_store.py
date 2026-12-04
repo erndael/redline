@@ -1,9 +1,11 @@
 import fakeredis
 import pytest
+import redis
 
 from journal_api.analysis_store import (
     AnalysisNotFoundError,
     RedisAnalysisStore,
+    StoreUnavailableError,
     analysis_key,
 )
 from journal_api.schemas import (
@@ -184,6 +186,94 @@ def test_marks_on_unknown_id_raise(
         store.mark_failed("unknown-id", "model service unavailable")
 
     assert redis_client.dbsize() == 0
+
+
+def test_get_raises_store_unavailable_when_redis_is_down(
+    store: RedisAnalysisStore, redis_server: fakeredis.FakeServer
+) -> None:
+    redis_server.connected = False
+
+    with pytest.raises(StoreUnavailableError) as raised:
+        store.get("id")
+
+    assert isinstance(raised.value.__cause__, redis.ConnectionError)
+
+
+def test_delete_raises_store_unavailable_when_redis_is_down(
+    store: RedisAnalysisStore, redis_server: fakeredis.FakeServer
+) -> None:
+    redis_server.connected = False
+
+    with pytest.raises(StoreUnavailableError) as raised:
+        store.delete("id")
+
+    assert isinstance(raised.value.__cause__, redis.ConnectionError)
+
+
+def test_save_raises_store_unavailable_when_redis_is_down(
+    store: RedisAnalysisStore,
+    redis_server: fakeredis.FakeServer,
+    oncology_manuscript: Manuscript,
+) -> None:
+    redis_server.connected = False
+
+    with pytest.raises(StoreUnavailableError) as raised:
+        store.create(oncology_manuscript)
+
+    assert isinstance(raised.value.__cause__, redis.ConnectionError)
+
+
+def test_a_redis_timeout_raises_store_unavailable(
+    store: RedisAnalysisStore,
+    redis_client: fakeredis.FakeRedis,
+    oncology_manuscript: Manuscript,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def time_out(*args: object, **kwargs: object) -> None:
+        raise redis.TimeoutError("timed out")
+
+    for command in ("get", "set", "delete"):
+        monkeypatch.setattr(redis_client, command, time_out)
+
+    with pytest.raises(StoreUnavailableError) as raised:
+        store.get("id")
+    assert isinstance(raised.value.__cause__, redis.TimeoutError)
+
+    with pytest.raises(StoreUnavailableError) as raised:
+        store.create(oncology_manuscript)
+    assert isinstance(raised.value.__cause__, redis.TimeoutError)
+
+    with pytest.raises(StoreUnavailableError) as raised:
+        store.delete("id")
+    assert isinstance(raised.value.__cause__, redis.TimeoutError)
+
+
+def test_delete_removes_the_analysis(
+    store: RedisAnalysisStore,
+    redis_client: fakeredis.FakeRedis,
+    oncology_manuscript: Manuscript,
+) -> None:
+    kept = store.create(oncology_manuscript)
+    deleted = store.create(oncology_manuscript)
+
+    store.delete(deleted.id)
+
+    assert store.get(deleted.id) is None
+    assert store.get(kept.id) == kept
+    assert redis_client.dbsize() == 1
+
+
+def test_delete_on_unknown_id_does_nothing(
+    store: RedisAnalysisStore,
+    redis_client: fakeredis.FakeRedis,
+    oncology_manuscript: Manuscript,
+) -> None:
+    kept = store.create(oncology_manuscript)
+
+    store.delete("unknown-id")
+
+    assert store.get(kept.id) == kept
+    assert redis_client.dbsize() == 1
 
 
 def test_key_expires(

@@ -1,10 +1,13 @@
+from contextlib import suppress
+
 from fastapi import APIRouter
 
-from journal_api.deps import AnalysisStoreDep, EnqueueAnalysisDep
+from journal_api.analysis_store import StoreUnavailableError
+from journal_api.deps import AnalysisStoreDep, EnqueueAnalysisDep, QueueUnavailableError
 from journal_api.errors import ApiError, error_responses
 from journal_api.schemas import Analysis, AnalysisResponse, ErrorCode, Manuscript
 
-router = APIRouter(prefix="/v1", responses=error_responses(422))
+router = APIRouter(prefix="/v1", responses=error_responses(422, 503))
 
 
 def _to_response(analysis: Analysis) -> AnalysisResponse:
@@ -21,7 +24,12 @@ def create_analysis(
     store: AnalysisStoreDep, enqueue: EnqueueAnalysisDep, manuscript: Manuscript
 ) -> AnalysisResponse:
     analysis = store.create(manuscript)
-    enqueue(analysis.id)
+    try:
+        enqueue(analysis.id)
+    except QueueUnavailableError:
+        with suppress(StoreUnavailableError):
+            store.delete(analysis.id)
+        raise
 
     return _to_response(analysis)
 

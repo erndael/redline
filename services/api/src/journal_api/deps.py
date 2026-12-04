@@ -2,17 +2,26 @@ from collections.abc import Callable
 from typing import Annotated, cast
 
 from fastapi import Depends, Request
+from kombu.exceptions import OperationalError
 
 from journal_api.analysis_store import RedisAnalysisStore
 from journal_api.config import Settings, get_settings
 from journal_api.schemas import Journal
 from journal_api.tasks import process_analysis_task
 
+
+class QueueUnavailableError(Exception):
+    pass
+
+
 EnqueueAnalysis = Callable[[str], None]
 
 
 def _enqueue_with_celery(analysis_id: str) -> None:
-    process_analysis_task.delay(analysis_id)
+    try:
+        process_analysis_task.delay(analysis_id)
+    except OperationalError as exc:
+        raise QueueUnavailableError("celery unavailable") from exc
 
 
 def get_enqueue_analysis() -> EnqueueAnalysis:

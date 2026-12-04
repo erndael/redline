@@ -21,6 +21,10 @@ class AnalysisNotFoundError(Exception):
     pass
 
 
+class StoreUnavailableError(Exception):
+    """Redis could not be reached."""
+
+
 class RedisAnalysisStore:
     def __init__(self, client: redis.Redis, ttl_seconds: int) -> None:
         self._client = client
@@ -34,10 +38,19 @@ class RedisAnalysisStore:
         return analysis
 
     def get(self, analysis_id: str) -> Analysis | None:
-        raw_analysis = self._client.get(analysis_key(analysis_id))
+        try:
+            raw_analysis = self._client.get(analysis_key(analysis_id))
+        except (redis.ConnectionError, redis.TimeoutError) as exc:
+            raise StoreUnavailableError("analysis store unavailable") from exc
         if raw_analysis is None:
             return None
         return Analysis.model_validate_json(raw_analysis)
+
+    def delete(self, analysis_id: str) -> None:
+        try:
+            self._client.delete(analysis_key(analysis_id))
+        except (redis.ConnectionError, redis.TimeoutError) as exc:
+            raise StoreUnavailableError("analysis store unavailable") from exc
 
     def mark_running(self, analysis_id: str) -> None:
         analysis = self._load(analysis_id)
@@ -61,11 +74,14 @@ class RedisAnalysisStore:
         self._save(analysis)
 
     def _save(self, analysis: Analysis) -> None:
-        self._client.set(
-            analysis_key(analysis.id),
-            analysis.model_dump_json(),
-            ex=self._ttl_seconds,
-        )
+        try:
+            self._client.set(
+                analysis_key(analysis.id),
+                analysis.model_dump_json(),
+                ex=self._ttl_seconds,
+            )
+        except (redis.ConnectionError, redis.TimeoutError) as exc:
+            raise StoreUnavailableError("analysis store unavailable") from exc
 
     def _load(self, analysis_id: str) -> Analysis:
         analysis = self.get(analysis_id)
