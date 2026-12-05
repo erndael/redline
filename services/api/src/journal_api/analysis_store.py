@@ -52,6 +52,12 @@ class RedisAnalysisStore:
         except (redis.ConnectionError, redis.TimeoutError) as exc:
             raise StoreUnavailableError("analysis store unavailable") from exc
 
+    def ping(self) -> None:
+        try:
+            self._client.ping()
+        except (redis.ConnectionError, redis.TimeoutError) as exc:
+            raise StoreUnavailableError("analysis store unavailable") from exc
+
     def mark_running(self, analysis_id: str) -> None:
         analysis = self._load(analysis_id)
         analysis.status = AnalysisStatus.RUNNING

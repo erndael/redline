@@ -6,6 +6,7 @@ from kombu.exceptions import OperationalError
 
 from journal_api.analysis_store import RedisAnalysisStore
 from journal_api.config import Settings, get_settings
+from journal_api.model_client.base import ModelClient
 from journal_api.schemas import Journal
 from journal_api.tasks import process_analysis_task
 
@@ -46,3 +47,10 @@ def get_analysis_store(request: Request) -> RedisAnalysisStore:
 
 
 AnalysisStoreDep = Annotated[RedisAnalysisStore, Depends(get_analysis_store)]
+
+
+def get_model_client(request: Request) -> ModelClient:
+    return cast(ModelClient, request.app.state.model_client)
+
+
+ModelClientDep = Annotated[ModelClient, Depends(get_model_client)]

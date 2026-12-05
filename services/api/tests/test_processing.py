@@ -12,9 +12,15 @@ class DownClient:
     def embed(self, texts: list[str]) -> EmbedResult:
         raise ModelUnavailableError("model service request failed")
 
+    def version(self) -> str:
+        raise ModelUnavailableError("model service request failed")
+
 
 class BrokenClient:
     def embed(self, texts: list[str]) -> EmbedResult:
+        raise RuntimeError("boom")
+
+    def version(self) -> str:
         raise RuntimeError("boom")
 
 
@@ -29,6 +35,9 @@ class StatusSpyClient:
         assert analysis is not None
         self.status_during_embed = analysis.status
         return FakeModelClient().embed(texts)
+
+    def version(self) -> str:
+        return FakeModelClient().version()
 
 
 @pytest.fixture

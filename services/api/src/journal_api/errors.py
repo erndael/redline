@@ -8,6 +8,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from journal_api.analysis_store import StoreUnavailableError
 from journal_api.deps import QueueUnavailableError
+from journal_api.model_client.base import ModelUnavailableError
 from journal_api.schemas import ErrorCode, ErrorDetail, ErrorResponse
 
 _HTTP_ERROR_CODES = {
@@ -82,8 +83,10 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StoreUnavailableError)
     @app.exception_handler(QueueUnavailableError)
+    @app.exception_handler(ModelUnavailableError)
     async def handle_unavailable(
-        request: Request, exc: StoreUnavailableError | QueueUnavailableError
+        request: Request,
+        exc: StoreUnavailableError | QueueUnavailableError | ModelUnavailableError,
     ) -> JSONResponse:
         logger.warning(
             "%s %s: %s (%s)", request.method, request.url.path, exc, exc.__cause__

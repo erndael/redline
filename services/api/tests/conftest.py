@@ -8,8 +8,13 @@ from fastapi.testclient import TestClient
 from journal_api.analysis_store import RedisAnalysisStore
 from journal_api.catalog import read_journals_file
 from journal_api.config import Settings, get_settings
-from journal_api.deps import get_analysis_store, get_enqueue_analysis
+from journal_api.deps import (
+    get_analysis_store,
+    get_enqueue_analysis,
+    get_model_client,
+)
 from journal_api.main import app
+from journal_api.model_client.fake import FakeModelClient
 from journal_api.schemas import Journal, Suggestion, SuggestionsResponse
 
 TTL_SECONDS = 60
@@ -40,6 +45,7 @@ def enqueued() -> list[str]:
 def client(store: RedisAnalysisStore, enqueued: list[str]) -> Iterator[TestClient]:
     app.dependency_overrides[get_analysis_store] = lambda: store
     app.dependency_overrides[get_enqueue_analysis] = lambda: enqueued.append
+    app.dependency_overrides[get_model_client] = lambda: FakeModelClient()
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

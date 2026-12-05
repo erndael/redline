@@ -26,6 +26,9 @@ class FakeModelClient:
             embeddings=[_embed_text(text) for text in texts],
         )
 
+    def version(self) -> str:
+        return FAKE_MODEL_VERSION
+
 
 def _embed_text(text: str) -> list[float]:
     words = [

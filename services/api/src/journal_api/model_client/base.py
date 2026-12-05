@@ -10,6 +10,7 @@ class EmbedResult(BaseModel):
 
 class ModelClient(Protocol):
     def embed(self, texts: list[str]) -> EmbedResult: ...
+    def version(self) -> str: ...
 
 
 class ModelUnavailableError(Exception):

@@ -232,7 +232,7 @@ def test_a_redis_timeout_raises_store_unavailable(
     def time_out(*args: object, **kwargs: object) -> None:
         raise redis.TimeoutError("timed out")
 
-    for command in ("get", "set", "delete"):
+    for command in ("get", "set", "delete", "ping"):
         monkeypatch.setattr(redis_client, command, time_out)
 
     with pytest.raises(StoreUnavailableError) as raised:
@@ -246,6 +246,25 @@ def test_a_redis_timeout_raises_store_unavailable(
     with pytest.raises(StoreUnavailableError) as raised:
         store.delete("id")
     assert isinstance(raised.value.__cause__, redis.TimeoutError)
+
+    with pytest.raises(StoreUnavailableError) as raised:
+        store.ping()
+    assert isinstance(raised.value.__cause__, redis.TimeoutError)
+
+
+def test_ping_passes_when_redis_is_up(store: RedisAnalysisStore) -> None:
+    store.ping()
+
+
+def test_ping_raises_store_unavailable_when_redis_is_down(
+    store: RedisAnalysisStore, redis_server: fakeredis.FakeServer
+) -> None:
+    redis_server.connected = False
+
+    with pytest.raises(StoreUnavailableError) as raised:
+        store.ping()
+
+    assert isinstance(raised.value.__cause__, redis.ConnectionError)
 
 
 def test_delete_removes_the_analysis(
