@@ -29,18 +29,7 @@ class CachingModelClient:
 
     def embed(self, texts: list[str]) -> EmbedResult:
         version = self.version()
-        keys = [embedding_key(version, text) for text in texts]
-        try:
-            raw = self._redis_client.mget(keys)
-        except redis.RedisError as exc:
-            logger.warning("embedding cache read failed: %s", exc)
-            raw = [None] * len(keys)
-
-        cached = {
-            text: json.loads(value)
-            for text, value in zip(texts, raw, strict=True)
-            if value is not None
-        }
+        cached = self._read(version, texts)
         missing = [text for text in dict.fromkeys(texts) if text not in cached]
         logger.info("embedding cache: %d hits, %d misses", len(cached), len(missing))
         if missing:
@@ -48,17 +37,7 @@ class CachingModelClient:
             if fresh.model_version != version:
                 raise ModelUnavailableError("model version changed during the request")
             computed = dict(zip(missing, fresh.embeddings, strict=True))
-            try:
-                pipeline = self._redis_client.pipeline()
-                for text, value in computed.items():
-                    pipeline.set(
-                        embedding_key(version, text),
-                        json.dumps(value),
-                        ex=self._ttl_seconds,
-                    )
-                pipeline.execute()
-            except redis.RedisError as exc:
-                logger.warning("embedding cache write failed: %s", exc)
+            self._write(version, computed)
             cached.update(computed)
         return EmbedResult(
             model_version=version,
@@ -67,3 +46,29 @@ class CachingModelClient:
 
     def version(self) -> str:
         return self._inner.version()
+
+    def _read(self, version: str, texts: list[str]) -> dict[str, list[float]]:
+        keys = [embedding_key(version, text) for text in texts]
+        try:
+            raw = self._redis_client.mget(keys)
+        except redis.RedisError as exc:
+            logger.warning("embedding cache read failed: %s", exc)
+            return {}
+        return {
+            text: json.loads(value)
+            for text, value in zip(texts, raw, strict=True)
+            if value is not None
+        }
+
+    def _write(self, version: str, vectors: dict[str, list[float]]) -> None:
+        try:
+            pipeline = self._redis_client.pipeline()
+            for text, vector in vectors.items():
+                pipeline.set(
+                    embedding_key(version, text),
+                    json.dumps(vector),
+                    ex=self._ttl_seconds,
+                )
+            pipeline.execute()
+        except redis.RedisError as exc:
+            logger.warning("embedding cache write failed: %s", exc)
