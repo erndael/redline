@@ -1,0 +1,45 @@
+x-api-common: &api-common
+  build: services/api
+  environment:
+    JOURNAL_API_REDIS_URL: redis://redis:6379/0
+    JOURNAL_API_MODEL_SERVICE_URL: http://model:8001
+  depends_on:
+    redis:
+      condition: service_healthy
+
+services:
+  api:
+    <<: *api-common
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+
+  worker:
+    <<: *api-common
+    command: ["celery", "-A", "journal_api.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+
+  model:
+    build: services/model
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
