@@ -5,7 +5,7 @@ Suggests journals for a manuscript.
 The repo holds two services:
 
 - `services/model`: a small model service that turns text into embeddings (`all-MiniLM-L6-v2`).
-- `services/api`: the API a front end calls. It queues each analysis, asks the model service for embeddings, ranks the journals and caches the embeddings.
+- `services/api`: the api service. It queues each analysis, asks the model service for embeddings, ranks the journals and caches the embeddings.
 
 ## Run
 
