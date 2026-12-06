@@ -142,7 +142,6 @@ def test_get_returns_the_error_when_failed(
 
     response = client.get(f"/v1/analyses/{analysis.id}")
 
-    # The request itself succeeded; the failure is reported in the body.
     assert response.status_code == 200
     assert response.json() == {
         "id": analysis.id,
@@ -241,8 +240,9 @@ def test_analysis_goes_from_pending_to_done(
 
     assert client.get(status_url).json()["status"] == "pending"
 
-    # Play the worker: take the id from the queue, as Celery will in step 3d.
-    process_analysis(enqueued[0], store, FakeModelClient(), journals, top_k=3)
+    process_analysis(
+        enqueued[0], store, FakeModelClient(), journals, top_k=3, final_attempt=True
+    )
 
     body = client.get(status_url).json()
     assert body["status"] == "done"

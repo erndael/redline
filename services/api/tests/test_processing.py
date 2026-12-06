@@ -52,7 +52,9 @@ def test_process_analysis_ends_done(
 ) -> None:
     analysis = store.create(climate_manuscript)
 
-    process_analysis(analysis.id, store, FakeModelClient(), journals, top_k=3)
+    process_analysis(
+        analysis.id, store, FakeModelClient(), journals, top_k=3, final_attempt=True
+    )
 
     got = store.get(analysis.id)
     assert got is not None
@@ -68,7 +70,9 @@ def test_model_down_ends_failed(
 ) -> None:
     analysis = store.create(climate_manuscript)
 
-    process_analysis(analysis.id, store, DownClient(), journals, top_k=3)
+    process_analysis(
+        analysis.id, store, DownClient(), journals, top_k=3, final_attempt=True
+    )
 
     got = store.get(analysis.id)
     assert got is not None
@@ -83,7 +87,9 @@ def test_unexpected_error_ends_failed_and_re_raises(
     analysis = store.create(climate_manuscript)
 
     with pytest.raises(RuntimeError, match="boom"):
-        process_analysis(analysis.id, store, BrokenClient(), journals, top_k=3)
+        process_analysis(
+            analysis.id, store, BrokenClient(), journals, top_k=3, final_attempt=True
+        )
 
     got = store.get(analysis.id)
     assert got is not None
@@ -99,7 +105,9 @@ def test_unknown_id_does_nothing(
 ) -> None:
     # DownClient raises if the model is called, so returning normally proves
     # the model was never reached.
-    process_analysis("unknown-id", store, DownClient(), journals, top_k=3)
+    process_analysis(
+        "unknown-id", store, DownClient(), journals, top_k=3, final_attempt=True
+    )
 
     assert redis_client.dbsize() == 0
 
@@ -111,6 +119,23 @@ def test_status_is_running_while_model_is_called(
 
     spy = StatusSpyClient(store, analysis.id)
 
-    process_analysis(analysis.id, store, spy, journals, top_k=3)
+    process_analysis(analysis.id, store, spy, journals, top_k=3, final_attempt=True)
 
     assert spy.status_during_embed == AnalysisStatus.RUNNING
+
+
+def test_final_attempt_false_raise_with_running_status(
+    store: RedisAnalysisStore, journals: list[Journal], climate_manuscript: Manuscript
+) -> None:
+    analysis = store.create(climate_manuscript)
+
+    with pytest.raises(ModelUnavailableError):
+        process_analysis(
+            analysis.id, store, DownClient(), journals, top_k=3, final_attempt=False
+        )
+
+    got = store.get(analysis.id)
+
+    assert got is not None
+    assert got.status == AnalysisStatus.RUNNING
+    assert got.error is None

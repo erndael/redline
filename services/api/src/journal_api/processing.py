@@ -13,7 +13,9 @@ def process_analysis(
     store: RedisAnalysisStore,
     model_client: ModelClient,
     journals: list[Journal],
+    *,
     top_k: int,
+    final_attempt: bool,
 ) -> None:
     analysis = store.get(analysis_id)
     if analysis is None:
@@ -26,6 +28,11 @@ def process_analysis(
         )
         store.mark_done(analysis_id, suggestions)
     except ModelUnavailableError as exc:
+        if not final_attempt:
+            logger.warning(
+                "analysis %s failed: model unavailable: %s, retrying", analysis_id, exc
+            )
+            raise
         logger.warning("analysis %s failed: model unavailable: %s", analysis_id, exc)
         store.mark_failed(analysis_id, "model service unavailable")
     except Exception:
