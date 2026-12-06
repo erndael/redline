@@ -16,6 +16,7 @@ def test_defaults() -> None:
     assert settings.model_timeout_seconds == 10.0
     assert settings.top_k == 5
     assert settings.redis_url == "redis://127.0.0.1:6379/0"
+    assert settings.redis_timeout_seconds == 2.0
     assert settings.analysis_ttl_seconds == 86_400
 
 
@@ -27,6 +28,7 @@ def test_environment_variables_override_defaults(
     monkeypatch.setenv("JOURNAL_API_MODEL_TIMEOUT_SECONDS", "2.5")
     monkeypatch.setenv("JOURNAL_API_TOP_K", "3")
     monkeypatch.setenv("JOURNAL_API_REDIS_URL", "redis://127.0.0.1:6380/0")
+    monkeypatch.setenv("JOURNAL_API_REDIS_TIMEOUT_SECONDS", "1.5")
     monkeypatch.setenv("JOURNAL_API_ANALYSIS_TTL_SECONDS", "86300")
 
     settings = Settings()
@@ -36,6 +38,7 @@ def test_environment_variables_override_defaults(
     assert settings.model_timeout_seconds == 2.5
     assert settings.top_k == 3
     assert settings.redis_url == "redis://127.0.0.1:6380/0"
+    assert settings.redis_timeout_seconds == 1.5
     assert settings.analysis_ttl_seconds == 86_300
 
 
@@ -56,6 +59,8 @@ def test_variables_without_the_prefix_are_ignored(
         ("JOURNAL_API_TOP_K", "five"),
         ("JOURNAL_API_MODEL_TIMEOUT_SECONDS", "0"),
         ("JOURNAL_API_MODEL_TIMEOUT_SECONDS", "-1"),
+        ("JOURNAL_API_REDIS_TIMEOUT_SECONDS", "0"),
+        ("JOURNAL_API_REDIS_TIMEOUT_SECONDS", "-1"),
         ("JOURNAL_API_ANALYSIS_TTL_SECONDS", "-1"),
         ("JOURNAL_API_ANALYSIS_TTL_SECONDS", "0"),
     ],

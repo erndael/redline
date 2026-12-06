@@ -6,6 +6,7 @@ from kombu.exceptions import OperationalError
 
 from journal_api import tasks
 from journal_api.analysis_store import RedisAnalysisStore
+from journal_api.celery_app import celery_app
 from journal_api.config import Settings
 from journal_api.deps import QueueUnavailableError, get_enqueue_analysis
 from journal_api.model_client.base import (
@@ -237,3 +238,10 @@ def test_called_directly_the_task_raises_instead_of_retrying(
     assert got is not None
     assert got.status == AnalysisStatus.RUNNING
     assert failing_client.calls == 1
+
+
+def test_broker_connection_has_socket_timeouts() -> None:
+    assert celery_app.conf.broker_transport_options == {
+        "socket_timeout": 2.0,
+        "socket_connect_timeout": 2.0,
+    }

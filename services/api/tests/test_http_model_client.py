@@ -67,3 +67,30 @@ def test_version_uses_a_shorter_timeout_than_embed() -> None:
     client.embed(["anything"])
 
     assert timeouts == {"/info": 2.0, "/embed": 10.0}
+
+
+@pytest.mark.parametrize(
+    ("timeout", "expected_connect"),
+    [(10.0, 2.0), (1.0, 1.0)],
+    ids=["connect is capped at 2 s", "connect never exceeds the timeout"],
+)
+def test_embed_uses_a_separate_connect_timeout(
+    timeout: float, expected_connect: float
+) -> None:
+    seen: dict[str, float] = {}
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        seen.update(request.extensions["timeout"])
+        return httpx.Response(200, json={"model_version": "v", "embeddings": []})
+
+    client = HttpModelClient(
+        "http://model.test", timeout=timeout, transport=httpx.MockTransport(answer)
+    )
+    client.embed(["anything"])
+
+    assert seen == {
+        "connect": expected_connect,
+        "read": timeout,
+        "write": timeout,
+        "pool": timeout,
+    }

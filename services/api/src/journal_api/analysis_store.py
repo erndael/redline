@@ -98,5 +98,9 @@ class RedisAnalysisStore:
 
 @contextmanager
 def open_analysis_store(settings: Settings) -> Generator[RedisAnalysisStore]:
-    with redis.Redis.from_url(settings.redis_url) as client:
+    with redis.Redis.from_url(
+        settings.redis_url,
+        socket_timeout=settings.redis_timeout_seconds,
+        socket_connect_timeout=settings.redis_timeout_seconds,
+    ) as client:
         yield RedisAnalysisStore(client, settings.analysis_ttl_seconds)

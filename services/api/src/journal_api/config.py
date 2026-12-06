@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     top_k: int = Field(default=5, ge=1)
 
     redis_url: str = "redis://127.0.0.1:6379/0"
+    redis_timeout_seconds: float = Field(default=2.0, gt=0)
     analysis_ttl_seconds: int = Field(default=86_400, ge=1)
 
 

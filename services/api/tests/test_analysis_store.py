@@ -7,7 +7,9 @@ from journal_api.analysis_store import (
     RedisAnalysisStore,
     StoreUnavailableError,
     analysis_key,
+    open_analysis_store,
 )
+from journal_api.config import Settings
 from journal_api.schemas import (
     Analysis,
     AnalysisStatus,
@@ -304,3 +306,13 @@ def test_key_expires(
     ttl = redis_client.ttl(analysis_key(analysis.id))
 
     assert 1 <= ttl <= 60
+
+
+def test_open_analysis_store_applies_the_configured_timeouts() -> None:
+    settings = Settings(redis_timeout_seconds=1.5)
+
+    with open_analysis_store(settings) as opened_store:
+        connection_kwargs = opened_store._client.get_connection_kwargs()
+
+    assert connection_kwargs["socket_timeout"] == 1.5
+    assert connection_kwargs["socket_connect_timeout"] == 1.5

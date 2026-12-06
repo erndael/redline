@@ -3,6 +3,8 @@ from pydantic import BaseModel
 
 from journal_api.model_client.base import EmbedResult, ModelUnavailableError
 
+CONNECT_TIMEOUT_SECONDS = 2.0
+
 
 class InfoResponse(BaseModel):
     version: str
@@ -16,7 +18,11 @@ class HttpModelClient:
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         self._client = httpx.Client(
-            base_url=base_url, timeout=timeout, transport=transport
+            base_url=base_url,
+            timeout=httpx.Timeout(
+                timeout, connect=min(timeout, CONNECT_TIMEOUT_SECONDS)
+            ),
+            transport=transport,
         )
 
     def embed(self, texts: list[str]) -> EmbedResult:
