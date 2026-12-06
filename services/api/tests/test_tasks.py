@@ -1,6 +1,7 @@
 from collections.abc import Generator
 from contextlib import contextmanager
 
+import fakeredis
 import pytest
 from kombu.exceptions import OperationalError
 
@@ -43,19 +44,23 @@ class CountingBrokenClient:
         raise RuntimeError("boom")
 
     def version(self) -> str:
-        raise RuntimeError("boom")
+        return "broken-1"
 
 
 ALWAYS = 1_000
 
 
 @pytest.fixture
-def analysis_id(store: RedisAnalysisStore, monkeypatch: pytest.MonkeyPatch) -> str:
+def analysis_id(
+    store: RedisAnalysisStore,
+    redis_client: fakeredis.FakeRedis,
+    monkeypatch: pytest.MonkeyPatch,
+) -> str:
     @contextmanager
-    def open_fake_store(settings: Settings) -> Generator[RedisAnalysisStore]:
-        yield store
+    def open_fake_redis(settings: Settings) -> Generator[fakeredis.FakeRedis]:
+        yield redis_client
 
-    monkeypatch.setattr(tasks, "open_analysis_store", open_fake_store)
+    monkeypatch.setattr(tasks, "open_redis_client", open_fake_redis)
     analysis = store.create(
         Manuscript(title="climate and weather", abstract="climate and weather research")
     )
@@ -73,13 +78,15 @@ def use_model_client(
 
 
 def test_task_processes_the_analysis_with_the_configured_settings(
-    store: RedisAnalysisStore, monkeypatch: pytest.MonkeyPatch
+    store: RedisAnalysisStore,
+    redis_client: fakeredis.FakeRedis,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     @contextmanager
-    def open_fake_store(settings: Settings) -> Generator[RedisAnalysisStore]:
-        yield store
+    def open_fake_redis(settings: Settings) -> Generator[fakeredis.FakeRedis]:
+        yield redis_client
 
-    monkeypatch.setattr(tasks, "open_analysis_store", open_fake_store)
+    monkeypatch.setattr(tasks, "open_redis_client", open_fake_redis)
     monkeypatch.setenv("JOURNAL_API_MODEL_CLIENT", "fake")
     monkeypatch.setenv("JOURNAL_API_TOP_K", "2")
 
@@ -245,3 +252,39 @@ def test_broker_connection_has_socket_timeouts() -> None:
         "socket_timeout": 2.0,
         "socket_connect_timeout": 2.0,
     }
+
+
+def test_task_does_not_call_the_model_for_an_identical_manuscript(
+    store: RedisAnalysisStore, analysis_id: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    failing_client = FailingClient(failures=0)
+    use_model_client(monkeypatch, failing_client)
+    process_analysis_task.apply(args=(analysis_id,))
+    first = store.get(analysis_id)
+    assert first is not None
+    second_id = store.create(first.manuscript).id
+
+    process_analysis_task.apply(args=(second_id,))
+
+    second = store.get(second_id)
+    assert second is not None
+    assert second.status == AnalysisStatus.DONE
+    assert second.result is not None
+    assert second.result == first.result
+    assert failing_client.calls == 1
+
+
+def test_task_stores_embeddings_with_the_configured_cache_ttl(
+    analysis_id: str,
+    redis_client: fakeredis.FakeRedis,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    use_model_client(monkeypatch, FailingClient(failures=0))
+    monkeypatch.setenv("JOURNAL_API_EMBEDDING_CACHE_TTL_SECONDS", "120")
+
+    process_analysis_task.apply(args=(analysis_id,))
+
+    embedding_keys = redis_client.keys("embedding:*")
+    assert len(embedding_keys) > 1
+    for key in embedding_keys:
+        assert 1 <= redis_client.ttl(key) <= 120

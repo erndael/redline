@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     model_service_url: str = "http://127.0.0.1:8001"
     model_client: Literal["http", "fake"] = "http"
     model_timeout_seconds: float = Field(default=10.0, gt=0)
+    embedding_cache_ttl_seconds: int = Field(default=604_800, ge=1)
     top_k: int = Field(default=5, ge=1)
 
     redis_url: str = "redis://127.0.0.1:6379/0"

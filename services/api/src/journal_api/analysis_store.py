@@ -5,6 +5,7 @@ from uuid import uuid4
 import redis
 
 from journal_api.config import Settings
+from journal_api.redis_client import open_redis_client
 from journal_api.schemas import (
     Analysis,
     AnalysisStatus,
@@ -98,9 +99,5 @@ class RedisAnalysisStore:
 
 @contextmanager
 def open_analysis_store(settings: Settings) -> Generator[RedisAnalysisStore]:
-    with redis.Redis.from_url(
-        settings.redis_url,
-        socket_timeout=settings.redis_timeout_seconds,
-        socket_connect_timeout=settings.redis_timeout_seconds,
-    ) as client:
+    with open_redis_client(settings) as client:
         yield RedisAnalysisStore(client, settings.analysis_ttl_seconds)
